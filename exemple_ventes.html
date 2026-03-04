@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rapport Ventes 2024</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f0f2f8;
+    --surface: #ffffff;
+    --primary: #4f86f7;
+    --primary-dark: #2563eb;
+    --text: #1e2440;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --radius: 12px;
+    --shadow: 0 2px 12px rgba(0,0,0,.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+
+  /* Header */
+  .header { background: linear-gradient(135deg, #1e3a8a 0%, #4f86f7 100%); color: #fff; padding: 2rem 2.5rem; }
+  .header h1 { font-size: 1.8rem; font-weight: 700; }
+  .header p { opacity: .75; margin-top: .4rem; font-size: .9rem; }
+
+  /* Layout */
+  .container { max-width: 1400px; margin: 0 auto; padding: 2rem 1.5rem; }
+  .section { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.5rem; margin-bottom: 2rem; }
+  .section-title { font-size: 1.1rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 1.25rem; border-bottom: 2px solid var(--border); padding-bottom: .6rem; }
+
+  /* KPI Cards */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .kpi-card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.25rem 1.5rem; border-left: 4px solid var(--primary); }
+  .kpi-label { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+  .kpi-value { font-size: 1.9rem; font-weight: 800; color: var(--primary-dark); margin: .3rem 0; }
+  .kpi-sub { font-size: .75rem; color: var(--muted); }
+
+  /* Charts */
+  .charts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+  .chart-card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.25rem; }
+  .chart-card--pie { grid-column: span 1; }
+  .chart-title { font-size: .95rem; font-weight: 600; color: var(--text); margin-bottom: 1rem; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  .data-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  .data-table th { background: #f1f5fd; color: var(--primary-dark); padding: .65rem .9rem; text-align: left; cursor: pointer; white-space: nowrap; user-select: none; border-bottom: 2px solid var(--border); }
+  .data-table th:hover { background: #dde8fc; }
+  .sort-icon { opacity: .4; font-size: .75rem; }
+  .data-table td { padding: .6rem .9rem; border-bottom: 1px solid var(--border); }
+  .data-table tbody tr:hover { background: #f5f8ff; }
+  .data-table tbody tr:nth-child(even) { background: #fafbff; }
+
+  /* Search & controls */
+  .controls { display: flex; gap: .75rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: center; }
+  .search-input { flex: 1; min-width: 220px; padding: .55rem 1rem; border: 1px solid var(--border); border-radius: 8px; font-size: .9rem; outline: none; transition: border .2s; }
+  .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79,134,247,.15); }
+  .badge { background: #e8f0fe; color: var(--primary-dark); border-radius: 99px; padding: .2rem .75rem; font-size: .8rem; font-weight: 600; }
+  .btn { padding: .55rem 1.1rem; border: none; border-radius: 8px; cursor: pointer; font-size: .85rem; font-weight: 600; transition: .15s; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { background: var(--bg); }
+
+  /* Pagination */
+  .pagination { display: flex; justify-content: center; gap: .5rem; margin-top: 1rem; flex-wrap: wrap; }
+  .page-btn { padding: .35rem .75rem; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; background: var(--surface); font-size: .82rem; transition: .15s; }
+  .page-btn:hover, .page-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* Footer */
+  .footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 2rem; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Rapport Ventes 2024</h1>
+  <p>Source : exemple_ventes.csv &nbsp;·&nbsp; 48 lignes &nbsp;·&nbsp; 7 colonnes &nbsp;·&nbsp; Généré le 04/03/2026 à 21:42</p>
+</div>
+
+<div class="container">
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Quantité</div>
+          <div class="kpi-value">2 364</div>
+          <div class="kpi-sub">
+            Moy. 49.25 &nbsp;·&nbsp;
+            Min 14 &nbsp;·&nbsp;
+            Max 160
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Chiffre d'affaires</div>
+          <div class="kpi-value">1 074 950</div>
+          <div class="kpi-sub">
+            Moy. 22 394.79 &nbsp;·&nbsp;
+            Min 2 400 &nbsp;·&nbsp;
+            Max 91 500
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Marge</div>
+          <div class="kpi-value">329 390</div>
+          <div class="kpi-sub">
+            Moy. 6 862.29 &nbsp;·&nbsp;
+            Min 960 &nbsp;·&nbsp;
+            Max 27 450
+          </div>
+        </div></div>
+
+  <!-- Charts -->
+  <div class="charts-grid">
+            <div class="chart-card">
+              <h3 class="chart-title">Quantité par Région</h3>
+              <canvas id="chart_0"></canvas>
+            </div>
+            <div class="chart-card">
+              <h3 class="chart-title">Chiffre d'affaires par Région</h3>
+              <canvas id="chart_1"></canvas>
+            </div>
+            <div class="chart-card">
+              <h3 class="chart-title">Marge par Région</h3>
+              <canvas id="chart_2"></canvas>
+            </div>
+            <div class="chart-card chart-card--pie">
+              <h3 class="chart-title">Répartition Quantité / Région</h3>
+              <canvas id="chart_3"></canvas>
+            </div></div>
+
+  <!-- Stats -->
+  
+        <section class="section">
+          <h2 class="section-title">Statistiques descriptives</h2>
+          <div class="table-wrap">
+            <table class="data-table" id="stats-table">
+              <thead><tr>
+                <th>Colonne</th><th>Lignes</th><th>Total</th>
+                <th>Moyenne</th><th>Médiane</th><th>Min</th><th>Max</th>
+              </tr></thead><tbody>
+              <tr>
+                <td><strong>Quantité</strong></td>
+                <td>48</td>
+                <td>2 364</td>
+                <td>49.25</td>
+                <td>38.50</td>
+                <td>14</td>
+                <td>160</td>
+              </tr>
+              <tr>
+                <td><strong>Chiffre d'affaires</strong></td>
+                <td>48</td>
+                <td>1 074 950</td>
+                <td>22 394.79</td>
+                <td>9 200</td>
+                <td>2 400</td>
+                <td>91 500</td>
+              </tr>
+              <tr>
+                <td><strong>Marge</strong></td>
+                <td>48</td>
+                <td>329 390</td>
+                <td>6 862.29</td>
+                <td>3 040</td>
+                <td>960</td>
+                <td>27 450</td>
+              </tr></tbody></table></div></section>
+
+  <!-- Data Table -->
+  <section class="section">
+    <h2 class="section-title">Données complètes</h2>
+    <div class="controls">
+      <input class="search-input" id="search" type="text" placeholder="🔍  Rechercher dans les données…" oninput="filterTable()">
+      <span class="badge" id="row-count">48 lignes</span>
+      <button class="btn btn-outline" onclick="exportCSV()">⬇ Exporter CSV</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨 Imprimer</button>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table" id="data-table">
+        <thead><tr><th onclick="sortTable('data-table',0)">Région <span class='sort-icon'>⇅</span></th><th onclick="sortTable('data-table',1)">Produit <span class='sort-icon'>⇅</span></th><th onclick="sortTable('data-table',2)">Trimestre <span class='sort-icon'>⇅</span></th><th onclick="sortTable('data-table',3)">Vendeur <span class='sort-icon'>⇅</span></th><th onclick="sortTable('data-table',4)">Quantité <span class='sort-icon'>⇅</span></th><th onclick="sortTable('data-table',5)">Chiffre d'affaires <span class='sort-icon'>⇅</span></th><th onclick="sortTable('data-table',6)">Marge <span class='sort-icon'>⇅</span></th></tr></thead>
+        <tbody id="table-body"><tr><td>Île-de-France</td><td>Laptop Pro</td><td>T1</td><td>Alice Martin</td><td>42</td><td>63000</td><td>18900</td></tr>
+<tr><td>Île-de-France</td><td>Laptop Pro</td><td>T2</td><td>Alice Martin</td><td>55</td><td>82500</td><td>24750</td></tr>
+<tr><td>Île-de-France</td><td>Laptop Pro</td><td>T3</td><td>Alice Martin</td><td>38</td><td>57000</td><td>17100</td></tr>
+<tr><td>Île-de-France</td><td>Laptop Pro</td><td>T4</td><td>Alice Martin</td><td>61</td><td>91500</td><td>27450</td></tr>
+<tr><td>Île-de-France</td><td>Tablette X</td><td>T1</td><td>Alice Martin</td><td>30</td><td>12000</td><td>3600</td></tr>
+<tr><td>Île-de-France</td><td>Tablette X</td><td>T2</td><td>Alice Martin</td><td>45</td><td>18000</td><td>5400</td></tr>
+<tr><td>Île-de-France</td><td>Tablette X</td><td>T3</td><td>Alice Martin</td><td>27</td><td>10800</td><td>3240</td></tr>
+<tr><td>Île-de-France</td><td>Tablette X</td><td>T4</td><td>Alice Martin</td><td>52</td><td>20800</td><td>6240</td></tr>
+<tr><td>Île-de-France</td><td>Souris Ergo</td><td>T1</td><td>Alice Martin</td><td>120</td><td>6000</td><td>2400</td></tr>
+<tr><td>Île-de-France</td><td>Souris Ergo</td><td>T2</td><td>Alice Martin</td><td>135</td><td>6750</td><td>2700</td></tr>
+<tr><td>Île-de-France</td><td>Souris Ergo</td><td>T3</td><td>Alice Martin</td><td>98</td><td>4900</td><td>1960</td></tr>
+<tr><td>Île-de-France</td><td>Souris Ergo</td><td>T4</td><td>Alice Martin</td><td>160</td><td>8000</td><td>3200</td></tr>
+<tr><td>Provence</td><td>Laptop Pro</td><td>T1</td><td>Bruno Dupont</td><td>28</td><td>42000</td><td>12600</td></tr>
+<tr><td>Provence</td><td>Laptop Pro</td><td>T2</td><td>Bruno Dupont</td><td>34</td><td>51000</td><td>15300</td></tr>
+<tr><td>Provence</td><td>Laptop Pro</td><td>T3</td><td>Bruno Dupont</td><td>44</td><td>66000</td><td>19800</td></tr>
+<tr><td>Provence</td><td>Laptop Pro</td><td>T4</td><td>Bruno Dupont</td><td>39</td><td>58500</td><td>17550</td></tr>
+<tr><td>Provence</td><td>Tablette X</td><td>T1</td><td>Bruno Dupont</td><td>22</td><td>8800</td><td>2640</td></tr>
+<tr><td>Provence</td><td>Tablette X</td><td>T2</td><td>Bruno Dupont</td><td>18</td><td>7200</td><td>2160</td></tr>
+<tr><td>Provence</td><td>Tablette X</td><td>T3</td><td>Bruno Dupont</td><td>35</td><td>14000</td><td>4200</td></tr>
+<tr><td>Provence</td><td>Tablette X</td><td>T4</td><td>Bruno Dupont</td><td>40</td><td>16000</td><td>4800</td></tr>
+<tr><td>Provence</td><td>Souris Ergo</td><td>T1</td><td>Bruno Dupont</td><td>75</td><td>3750</td><td>1500</td></tr>
+<tr><td>Provence</td><td>Souris Ergo</td><td>T2</td><td>Bruno Dupont</td><td>82</td><td>4100</td><td>1640</td></tr>
+<tr><td>Provence</td><td>Souris Ergo</td><td>T3</td><td>Bruno Dupont</td><td>90</td><td>4500</td><td>1800</td></tr>
+<tr><td>Provence</td><td>Souris Ergo</td><td>T4</td><td>Bruno Dupont</td><td>105</td><td>5250</td><td>2100</td></tr>
+<tr><td>Auvergne</td><td>Laptop Pro</td><td>T1</td><td>Claire Leroy</td><td>19</td><td>28500</td><td>8550</td></tr>
+<tr><td>Auvergne</td><td>Laptop Pro</td><td>T2</td><td>Claire Leroy</td><td>25</td><td>37500</td><td>11250</td></tr>
+<tr><td>Auvergne</td><td>Laptop Pro</td><td>T3</td><td>Claire Leroy</td><td>31</td><td>46500</td><td>13950</td></tr>
+<tr><td>Auvergne</td><td>Laptop Pro</td><td>T4</td><td>Claire Leroy</td><td>28</td><td>42000</td><td>12600</td></tr>
+<tr><td>Auvergne</td><td>Tablette X</td><td>T1</td><td>Claire Leroy</td><td>14</td><td>5600</td><td>1680</td></tr>
+<tr><td>Auvergne</td><td>Tablette X</td><td>T2</td><td>Claire Leroy</td><td>20</td><td>8000</td><td>2400</td></tr>
+<tr><td>Auvergne</td><td>Tablette X</td><td>T3</td><td>Claire Leroy</td><td>16</td><td>6400</td><td>1920</td></tr>
+<tr><td>Auvergne</td><td>Tablette X</td><td>T4</td><td>Claire Leroy</td><td>24</td><td>9600</td><td>2880</td></tr>
+<tr><td>Auvergne</td><td>Souris Ergo</td><td>T1</td><td>Claire Leroy</td><td>55</td><td>2750</td><td>1100</td></tr>
+<tr><td>Auvergne</td><td>Souris Ergo</td><td>T2</td><td>Claire Leroy</td><td>60</td><td>3000</td><td>1200</td></tr>
+<tr><td>Auvergne</td><td>Souris Ergo</td><td>T3</td><td>Claire Leroy</td><td>48</td><td>2400</td><td>960</td></tr>
+<tr><td>Auvergne</td><td>Souris Ergo</td><td>T4</td><td>Claire Leroy</td><td>70</td><td>3500</td><td>1400</td></tr>
+<tr><td>Bretagne</td><td>Laptop Pro</td><td>T1</td><td>David Morel</td><td>22</td><td>33000</td><td>9900</td></tr>
+<tr><td>Bretagne</td><td>Laptop Pro</td><td>T2</td><td>David Morel</td><td>30</td><td>45000</td><td>13500</td></tr>
+<tr><td>Bretagne</td><td>Laptop Pro</td><td>T3</td><td>David Morel</td><td>26</td><td>39000</td><td>11700</td></tr>
+<tr><td>Bretagne</td><td>Laptop Pro</td><td>T4</td><td>David Morel</td><td>35</td><td>52500</td><td>15750</td></tr>
+<tr><td>Bretagne</td><td>Tablette X</td><td>T1</td><td>David Morel</td><td>18</td><td>7200</td><td>2160</td></tr>
+<tr><td>Bretagne</td><td>Tablette X</td><td>T2</td><td>David Morel</td><td>22</td><td>8800</td><td>2640</td></tr>
+<tr><td>Bretagne</td><td>Tablette X</td><td>T3</td><td>David Morel</td><td>15</td><td>6000</td><td>1800</td></tr>
+<tr><td>Bretagne</td><td>Tablette X</td><td>T4</td><td>David Morel</td><td>28</td><td>11200</td><td>3360</td></tr>
+<tr><td>Bretagne</td><td>Souris Ergo</td><td>T1</td><td>David Morel</td><td>65</td><td>3250</td><td>1300</td></tr>
+<tr><td>Bretagne</td><td>Souris Ergo</td><td>T2</td><td>David Morel</td><td>72</td><td>3600</td><td>1440</td></tr>
+<tr><td>Bretagne</td><td>Souris Ergo</td><td>T3</td><td>David Morel</td><td>58</td><td>2900</td><td>1160</td></tr>
+<tr><td>Bretagne</td><td>Souris Ergo</td><td>T4</td><td>David Morel</td><td>88</td><td>4400</td><td>1760</td></tr></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </section>
+
+</div>
+
+<div class="footer">
+  Rapport généré avec <strong>csv_reporter.py</strong> · 04/03/2026 à 21:42
+</div>
+
+<script>
+// ── Chart.js ──────────────────────────────────────────────────────────────────
+
+            new Chart(document.getElementById('chart_0'), {
+              type: 'bar',
+              data: {
+                labels: ["\u00cele-de-France", "Provence", "Bretagne", "Auvergne"],
+                datasets: [{
+                  label: 'Quantité',
+                  data: [863.0, 612.0, 479.0, 410.0],
+                  backgroundColor: '#f76c4fcc',
+                  borderColor: '#f76c4f',
+                  borderWidth: 2,
+                  borderRadius: 4,
+                  tension: 0.4,
+                  fill: false
+                }]
+              },
+              options: {
+                responsive: true,
+                plugins: {
+                  legend: { display: false },
+                  tooltip: { callbacks: {
+                    label: ctx => ' ' + ctx.parsed.y.toLocaleString('fr-FR', {maximumFractionDigits: 2})
+                  }}
+                },
+                scales: {
+                  x: { ticks: { maxRotation: 45 } },
+                  y: { beginAtZero: true }
+                }
+              }
+            });
+
+            new Chart(document.getElementById('chart_1'), {
+              type: 'bar',
+              data: {
+                labels: ["\u00cele-de-France", "Provence", "Bretagne", "Auvergne"],
+                datasets: [{
+                  label: 'Chiffre d'affaires',
+                  data: [381250.0, 281100.0, 216850.0, 195750.0],
+                  backgroundColor: '#4ff7a0cc',
+                  borderColor: '#4ff7a0',
+                  borderWidth: 2,
+                  borderRadius: 4,
+                  tension: 0.4,
+                  fill: false
+                }]
+              },
+              options: {
+                responsive: true,
+                plugins: {
+                  legend: { display: false },
+                  tooltip: { callbacks: {
+                    label: ctx => ' ' + ctx.parsed.y.toLocaleString('fr-FR', {maximumFractionDigits: 2})
+                  }}
+                },
+                scales: {
+                  x: { ticks: { maxRotation: 45 } },
+                  y: { beginAtZero: true }
+                }
+              }
+            });
+
+            new Chart(document.getElementById('chart_2'), {
+              type: 'bar',
+              data: {
+                labels: ["\u00cele-de-France", "Provence", "Bretagne", "Auvergne"],
+                datasets: [{
+                  label: 'Marge',
+                  data: [116940.0, 86090.0, 66470.0, 59890.0],
+                  backgroundColor: '#f7c94fcc',
+                  borderColor: '#f7c94f',
+                  borderWidth: 2,
+                  borderRadius: 4,
+                  tension: 0.4,
+                  fill: false
+                }]
+              },
+              options: {
+                responsive: true,
+                plugins: {
+                  legend: { display: false },
+                  tooltip: { callbacks: {
+                    label: ctx => ' ' + ctx.parsed.y.toLocaleString('fr-FR', {maximumFractionDigits: 2})
+                  }}
+                },
+                scales: {
+                  x: { ticks: { maxRotation: 45 } },
+                  y: { beginAtZero: true }
+                }
+              }
+            });
+
+            new Chart(document.getElementById('chart_3'), {
+              type: 'doughnut',
+              data: {
+                labels: ["\u00cele-de-France", "Provence", "Bretagne", "Auvergne"],
+                datasets: [{
+                  data: [863.0, 612.0, 479.0, 410.0],
+                  backgroundColor: ["#4f86f7", "#f76c4f", "#4ff7a0", "#f7c94f"],
+                  borderWidth: 2
+                }]
+              },
+              options: {
+                responsive: true,
+                plugins: {
+                  legend: { position: 'right' },
+                  tooltip: { callbacks: {
+                    label: ctx => ' ' + ctx.label + ': ' + ctx.parsed.toLocaleString('fr-FR', {maximumFractionDigits: 2})
+                  }}
+                }
+              }
+            });
+
+
+// ── Pagination ────────────────────────────────────────────────────────────────
+const PAGE_SIZE = 50;
+let allRows = Array.from(document.querySelectorAll('#table-body tr'));
+let filteredRows = [...allRows];
+let currentPage = 1;
+
+function renderPage(page) {
+  currentPage = page;
+  const start = (page - 1) * PAGE_SIZE;
+  allRows.forEach(r => r.style.display = 'none');
+  filteredRows.slice(start, start + PAGE_SIZE).forEach(r => r.style.display = '');
+  renderPagination();
+}
+
+function renderPagination() {
+  const total = Math.ceil(filteredRows.length / PAGE_SIZE);
+  const pg = document.getElementById('pagination');
+  pg.innerHTML = '';
+  if (total <= 1) return;
+  for (let i = 1; i <= total; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
+    btn.textContent = i;
+    btn.onclick = () => renderPage(i);
+    pg.appendChild(btn);
+  }
+}
+
+// ── Search ────────────────────────────────────────────────────────────────────
+function filterTable() {
+  const q = document.getElementById('search').value.toLowerCase();
+  filteredRows = allRows.filter(r => r.textContent.toLowerCase().includes(q));
+  document.getElementById('row-count').textContent = filteredRows.length + ' lignes';
+  renderPage(1);
+}
+
+// ── Sort ──────────────────────────────────────────────────────────────────────
+const sortState = {};
+function sortTable(tableId, colIdx) {
+  const dir = sortState[colIdx] = (sortState[colIdx] === 'asc') ? 'desc' : 'asc';
+  filteredRows.sort((a, b) => {
+    const va = a.cells[colIdx]?.textContent.trim() || '';
+    const vb = b.cells[colIdx]?.textContent.trim() || '';
+    const na = parseFloat(va.replace(/\s/g, '').replace(',', '.'));
+    const nb = parseFloat(vb.replace(/\s/g, '').replace(',', '.'));
+    if (!isNaN(na) && !isNaN(nb)) return dir === 'asc' ? na - nb : nb - na;
+    return dir === 'asc' ? va.localeCompare(vb, 'fr') : vb.localeCompare(va, 'fr');
+  });
+  renderPage(1);
+}
+
+// ── CSV Export ────────────────────────────────────────────────────────────────
+function exportCSV() {
+  const headers = Array.from(document.querySelectorAll('#data-table thead th'))
+    .map(th => th.textContent.replace('⇅','').trim());
+  const rows = filteredRows.map(r =>
+    Array.from(r.cells).map(c => '"' + c.textContent.replace(/"/g, '""') + '"')
+  );
+  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent('\uFEFF' + csv);
+  a.download = 'export.csv';
+  a.click();
+}
+
+// Init
+renderPage(1);
+</script>
+</body>
+</html>
